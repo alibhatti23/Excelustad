@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>weighted · ExcelUstad</title>
+<meta name="description" content="Free weighted average calculator: see the score you need in your last exam, plus the Excel formula.">
+<meta name="theme-color" content="#1E2228">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="weighted · ExcelUstad">
+<meta property="og:description" content="Free weighted average calculator: see the score you need in your last exam, plus the Excel formula.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://excel.alibhatti.online/tools/weighted.html">
+<link rel="canonical" href="https://excel.alibhatti.online/tools/weighted.html">
+<script>try{if(localStorage.getItem("es-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/unit.css?v=9">
+</head>
+<body data-base="../">
+<noscript><p style="margin:0;padding:12px 16px;background:#ffca6d;color:#2a1a05;font:600 14px sans-serif;text-align:center">This page needs JavaScript. Please turn it on to use the course and tools.</p></noscript>
+<main class="wrap">
+  <header id="hdr"></header>
+
+  <section class="panel unit">
+    <div class="main">
+      <div class="lcd">
+        <div class="top"><span>Weighted score</span><span id="wInfo"></span></div>
+        <div class="val"><span id="ws">0</span></div>
+        <div class="subs">
+          <span><b>SIMPLE AVG</b><span id="sa"></span></span>
+          <span><b>NEED IN LAST</b><span id="need"></span></span>
+        </div>
+        <div class="msg" id="warn"></div>
+      </div>
+      <div class="keys">
+        <button class="key big" id="copyFx">Copy formula</button>
+        <button class="key big" id="copyRes">Copy result</button>
+        <span class="sep"></span>
+        <button class="key big" id="reset">Reset</button>
+      </div>
+      <div class="formula"><span class="lbl">Excel</span>=SUMPRODUCT(weights, scores) / SUM(weights)</div>
+    </div>
+    <div class="side">
+      <div id="vu"></div>
+      <div class="meterbar">WEIGHT USED<div class="bar"><i id="wbar" style="background:#3a2a0f"></i></div></div>
+      <div class="readout"><span>Total weight <b id="tw"></b></span><span>Target <b id="tg"></b></span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="rack left">
+      <div>
+        <div class="titlerow" style="justify-content:space-between"><span class="sect">Items</span><span class="hdr">Weight % · Score</span></div>
+        <div class="rowlist" id="rows"></div>
+        <div class="keys"><button class="key big" id="add">+ Add item</button></div>
+      </div>
+      <div>
+        <div class="well"><div class="knobs"><div id="kT"></div><div id="kMax"></div></div></div>
+        <button class="key orange wide" id="csv">download marks sheet</button>
+        <div class="readout"><span>weighted-marks.csv</span><span>opens in Excel</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</main>
+<script src="../js/site.js?v=9"></script>
+<script src="../js/unit.js?v=9"></script>
+<script>
+unitChrome({ name: "weighted", unit: "Weighted average unit", model: "W-40", guide: "guide.html#weighted" });
+const $ = id => document.getElementById(id), box = $("rows");
+const START = [["Quiz", 10, 80], ["Assignment", 20, 90], ["Midterm", 30, 70], ["Final", 40, 85]];
+const stepper = (val, lab, lo, hi, st) => `<div class="step"><button class="key" data-d="-${st}">−</button><div class="num"><input value="${val}" inputmode="decimal" aria-label="${lab}" data-lo="${lo}" data-hi="${hi}"></div><button class="key" data-d="${st}">+</button></div>`;
+function addRow(n = "", w = 10, s = 0) {
+  const d = document.createElement("div"); d.className = "rw";
+  d.innerHTML = `<input class="name" placeholder="Item" maxlength="40" aria-label="Item name">${stepper(w, "Weight %", 0, 100, 5)}<div class="score">${stepper(s, "Score", 0, 1000, 1)}</div><button class="key sq" aria-label="Remove">×</button>`;
+  d.querySelector(".name").value = n;
+  d.querySelectorAll(".step").forEach(st => {
+    const i = st.querySelector("input");
+    st.querySelectorAll("[data-d]").forEach(b => (b.onclick = () => { i.value = clamp((+i.value || 0) + +b.dataset.d, +i.dataset.lo, +i.dataset.hi); calc(); }));
+  });
+  d.oninput = calc;
+  d.onchange = e => { const i = e.target; if (i.dataset.lo !== undefined) { i.value = clamp(+i.value || 0, +i.dataset.lo, +i.dataset.hi); calc(); } };
+  d.querySelector(".sq").onclick = () => { d.remove(); calc(); };
+  box.appendChild(d);
+}
+const vu = VU($("vu"), { title: "SCORE %", min: 0, max: 100, ticks: [0, 20, 40, 60, 80, 100], zones: [[0, 50, "#c0392b"], [85, 100, "#2e7d32"]] });
+const kT = Knob($("kT"), { label: "Target", name: "weighted score", min: 0, max: 100, step: 1, value: 85, onChange: calc });
+const kM = Knob($("kMax"), { label: "Out of", name: "max marks", min: 10, max: 200, step: 5, value: 100, onChange: calc });
+const data = () => [...box.children].map(r => { const v = r.querySelectorAll(".num input"); return { n: r.querySelector(".name").value || "Item", w: clamp(+v[0].value || 0, 0, 100), s: clamp(+v[1].value || 0, 0, 1000) }; });
+function calc() {
+  const d = data(), mx = kM.get(), tw = d.reduce((a, x) => a + x.w, 0), sp = d.reduce((a, x) => a + x.w * x.s, 0);
+  const ws = tw ? sp / tw : 0;
+  $("ws").textContent = tw ? ws.toFixed(2) : "-.--";
+  $("sa").textContent = d.length ? (d.reduce((a, x) => a + x.s, 0) / d.length).toFixed(2) : "–";
+  $("wInfo").textContent = `out of ${mx}`;
+  $("tw").textContent = tw + "%"; $("tg").textContent = kT.get();
+  $("wbar").style.width = Math.min(100, tw) + "%";
+  $("warn").textContent = tw && tw !== 100 ? `WEIGHTS ADD TO ${tw}% · RESULT STILL CORRECT` : "";
+  vu.set((ws / mx) * 100);
+  const last = d.at(-1);
+  if (last && last.w && tw) {
+    const need = (kT.get() * tw - (sp - last.w * last.s)) / last.w;
+    $("need").textContent = `${need.toFixed(1)}${need > mx ? " ✗" : need < 0 ? " ✓" : ""}`;
+  } else $("need").textContent = "–";
+}
+$("add").onclick = () => { addRow(); calc(); };
+$("reset").onclick = () => { box.innerHTML = ""; START.forEach(r => addRow(...r)); calc(); };
+$("copyRes").onclick = () => copyText(`Weighted score ${$("ws").textContent}`, "Result copied");
+$("copyFx").onclick = () => copyText("=SUMPRODUCT(B2:B5,C2:C5)/SUM(B2:B5)", "Formula copied");
+$("csv").onclick = () => { const d = data(); downloadCSV("weighted-marks.csv", [["Item", "Weight %", "Score"], ...d.map(x => [x.n, x.w, x.s]), [], ["Weighted score", "", $("ws").textContent]]); };
+START.forEach(r => addRow(...r)); calc();
+</script>
+</body>
+</html>

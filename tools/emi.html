@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>emi · ExcelUstad</title>
+<meta name="description" content="Free EMI / loan calculator with the full payment schedule and the Excel PMT formula.">
+<meta name="theme-color" content="#1E2228">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="emi · ExcelUstad">
+<meta property="og:description" content="Free EMI / loan calculator with the full payment schedule and the Excel PMT formula.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://excel.alibhatti.online/tools/emi.html">
+<link rel="canonical" href="https://excel.alibhatti.online/tools/emi.html">
+<script>try{if(localStorage.getItem("es-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/unit.css?v=9">
+</head>
+<body data-base="../">
+<noscript><p style="margin:0;padding:12px 16px;background:#ffca6d;color:#2a1a05;font:600 14px sans-serif;text-align:center">This page needs JavaScript. Please turn it on to use the course and tools.</p></noscript>
+<main class="wrap">
+  <header id="hdr"></header>
+
+  <section class="panel unit">
+    <div class="main">
+      <div class="lcd">
+        <div class="top"><span>Monthly installment</span><span id="lcdInfo"></span></div>
+        <div class="val"><small>Rs</small><span id="emi">0</span></div>
+        <div class="subs">
+          <span><b>TOTAL</b><span id="total"></span></span>
+          <span><b>INTEREST</b><span id="interest"></span></span>
+        </div>
+        <svg class="chart" id="chart" viewBox="0 0 600 70" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="keys">
+        <button class="key big" id="copyFx">Copy formula</button>
+        <button class="key big" id="copyRes">Copy result</button>
+        <span class="sep"></span>
+        <button class="key big" id="reset">Reset</button>
+      </div>
+      <div class="formula"><span class="lbl">Excel</span><span id="fx"></span></div>
+    </div>
+    <div class="side">
+      <div id="vu"></div>
+      <div class="meterbar">LOAN vs INTEREST<div class="bar"><i id="barP" style="background:#3a2a0f"></i><i id="barI" style="background:#d2560b"></i></div></div>
+      <div class="readout"><span>Interest share <b id="share"></b></span><span>Months <b id="months"></b></span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="rack">
+      <div>
+        <div class="well">
+          <div class="knobs"><div id="kAmt"></div><div id="kRate"></div><div id="kYrs"></div></div>
+        </div>
+        <div class="sect">Drag a knob up or down · scroll · double-click resets · or type the number</div>
+      </div>
+      <div>
+        <span class="sect">Example loan</span>
+        <div id="preset"></div>
+        <div class="keys"><span class="led" id="ledFlat">Reducing balance</span><span class="led">Paid monthly</span></div>
+        <button class="key orange wide" id="csv">download schedule</button>
+        <div class="readout"><span id="fname">loan-schedule.csv</span><span>opens in Excel</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" data-adv hidden>
+    <div class="titlerow" style="justify-content:space-between"><span class="sect">Advanced · payment schedule</span><span class="readout"><span>Extra payment per month <b id="extraLbl"></b></span></span></div>
+    <div class="rack" style="margin-top:12px">
+      <div><div class="knobs"><div id="kExtra"></div></div></div>
+      <div><div class="lcd" style="min-height:0"><div class="top"><span>With extra payment</span><span id="saveInfo"></span></div>
+        <div class="subs"><span><b>FINISHES IN</b><span id="newMonths"></span></span><span><b>INTEREST SAVED</b><span id="saved"></span></span></div></div></div>
+    </div>
+    <div class="lcd" style="margin-top:14px"><div class="lcdscroll"><table><thead><tr><th>Month</th><th>Opening</th><th>Payment</th><th>Interest</th><th>Principal</th><th>Closing</th></tr></thead><tbody id="sch"></tbody></table></div></div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</main>
+<script src="../js/site.js?v=9"></script>
+<script src="../js/unit.js?v=9"></script>
+<script>
+unitChrome({ name: "emi", unit: "Loan calculator unit", model: "E-01", guide: "guide.html#emi" });
+const $ = id => document.getElementById(id);
+const presets = [
+  { label: "Custom", amt: null },
+  { label: "Bike", amt: 250000, rate: 18, yrs: 2 },
+  { label: "Car", amt: 3000000, rate: 16, yrs: 5 },
+  { label: "Personal", amt: 500000, rate: 22, yrs: 3 },
+  { label: "Home", amt: 8000000, rate: 14, yrs: 20 }
+];
+const D = { amt: 500000, rate: 12, yrs: 5 };
+let lock = false;
+const toCustom = () => { if (!lock) sel.set(0); };
+const kA = Knob($("kAmt"), { label: "Amount", name: "Rs", min: 10000, max: 10000000, step: 10000, value: D.amt, fmt: v => fmt(v), onChange: () => { toCustom(); calc(); } });
+const kR = Knob($("kRate"), { label: "Rate", name: "% per year", min: 0, max: 40, step: 0.1, value: D.rate, fmt: v => v.toFixed(1), onChange: () => { toCustom(); calc(); } });
+const kY = Knob($("kYrs"), { label: "Years", name: "time", min: 0.5, max: 30, step: 0.5, value: D.yrs, fmt: v => v, onChange: () => { toCustom(); calc(); } });
+const kE = Knob($("kExtra"), { label: "Extra", name: "Rs / month", min: 0, max: 200000, step: 1000, value: 0, fmt: v => fmt(v), onChange: calc });
+const sel = Selector($("preset"), presets, 0, p => {
+  if (!p.amt) return;
+  lock = true; kA.set(p.amt, false); kR.set(p.rate, false); kY.set(p.yrs, false); lock = false; calc();
+});
+const vu = VU($("vu"), { title: "INTEREST %", min: 0, max: 100, ticks: [0, 20, 40, 60, 80, 100], zones: [[50, 100, "#c0392b"]] });
+
+function schedule(P, r, N, emi, extra) {
+  const rows = []; let bal = P, m = 0, totI = 0;
+  while (bal > 0.005 && m < 1200) {
+    m++; const i = bal * r; let pay = Math.min(emi + extra, bal + i); const p = pay - i;
+    rows.push([m, bal, pay, i, p, bal - p]); totI += i; bal -= p;
+  }
+  return { rows, totI };
+}
+let rows = [];
+function calc() {
+  const P = kA.get(), R = kR.get(), Y = kY.get(), r = R / 100 / 12, N = Math.round(Y * 12);
+  const emi = r ? (P * r) / (1 - Math.pow(1 + r, -N)) : P / N;
+  const total = emi * N, interest = total - P, share = (interest / total) * 100;
+  $("emi").textContent = fmt(emi, 2);
+  $("total").textContent = fmt(total); $("interest").textContent = fmt(interest);
+  $("lcdInfo").textContent = `${Y} yrs · ${R.toFixed(1)}%`;
+  $("months").textContent = N; $("share").textContent = share.toFixed(1) + "%";
+  $("barP").style.width = 100 - share + "%"; $("barI").style.width = share + "%";
+  vu.set(share);
+  $("fx").textContent = `=PMT(${R}%/12, ${Y}*12, -${P})`;
+  const base = schedule(P, r, N, emi, 0);
+  rows = base.rows;
+  // balance curve on the LCD
+  const pts = rows.map((x, i) => `${(i / Math.max(1, rows.length - 1)) * 600},${66 - (x[5] / P) * 60}`);
+  $("chart").innerHTML = `<polyline points="0,6 ${pts.join(" ")}" fill="none" stroke="#3a2a0f" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <line x1="0" y1="66" x2="600" y2="66" stroke="#3a2a0f" stroke-opacity=".35" vector-effect="non-scaling-stroke"/>
+    <text x="4" y="14" font-family="JetBrains Mono" font-size="10" fill="#3a2a0f">BALANCE</text>`;
+  // advanced
+  const ex = kE.get(), alt = schedule(P, r, N, emi, ex);
+  $("extraLbl").textContent = "Rs " + fmt(ex);
+  $("newMonths").textContent = `${alt.rows.length} mo`;
+  $("saved").textContent = "Rs " + fmt(base.totI - alt.totI);
+  $("saveInfo").textContent = ex ? `${N - alt.rows.length} months sooner` : "add an extra amount";
+  const show = ex ? alt.rows : rows;
+  $("sch").innerHTML = show.map(x => `<tr><td>${x[0]}</td>${x.slice(1).map(v => `<td>${fmt(v, 2)}</td>`).join("")}</tr>`).join("");
+  rows = show;
+  $("fname").textContent = `loan-${P}-${R}pct-${Y}y.csv`;
+}
+$("csv").onclick = () => downloadCSV($("fname").textContent, [["Month", "Opening", "Payment", "Interest", "Principal", "Closing"], ...rows.map(x => [x[0], ...x.slice(1).map(v => v.toFixed(2))])]);
+$("copyFx").onclick = () => copyText($("fx").textContent, "Formula copied");
+$("copyRes").onclick = () => copyText(`Monthly installment: Rs ${$("emi").textContent} | Total: Rs ${$("total").textContent} | Interest: Rs ${$("interest").textContent}`, "Result copied");
+$("reset").onclick = () => { lock = true; kA.set(D.amt, false); kR.set(D.rate, false); kY.set(D.yrs, false); kE.set(0, false); lock = false; sel.set(0); calc(); };
+calc();
+</script>
+</body>
+</html>

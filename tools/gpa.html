@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gpa · ExcelUstad</title>
+<meta name="description" content="Free GPA calculator on the 4.0 scale, with a what-if for next semester and the Excel formula.">
+<meta name="theme-color" content="#1E2228">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="gpa · ExcelUstad">
+<meta property="og:description" content="Free GPA calculator on the 4.0 scale, with a what-if for next semester and the Excel formula.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://excel.alibhatti.online/tools/gpa.html">
+<link rel="canonical" href="https://excel.alibhatti.online/tools/gpa.html">
+<script>try{if(localStorage.getItem("es-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/unit.css?v=9">
+</head>
+<body data-base="../">
+<noscript><p style="margin:0;padding:12px 16px;background:#ffca6d;color:#2a1a05;font:600 14px sans-serif;text-align:center">This page needs JavaScript. Please turn it on to use the course and tools.</p></noscript>
+<main class="wrap">
+  <header id="hdr"></header>
+
+  <section class="panel unit">
+    <div class="main">
+      <div class="lcd">
+        <div class="top"><span>Grade point average</span><span id="scaleInfo">4.0 scale</span></div>
+        <div class="val"><span id="gpa">0.00</span></div>
+        <div class="subs">
+          <span><b>CREDITS</b><span id="cr"></span></span>
+          <span><b>POINTS</b><span id="qp"></span></span>
+          <span><b>COURSES</b><span id="nc"></span></span>
+        </div>
+        <div class="msg" id="msg"></div>
+      </div>
+      <div class="keys">
+        <button class="key big" id="copyFx">Copy formula</button>
+        <button class="key big" id="copyRes">Copy result</button>
+        <span class="sep"></span>
+        <button class="key big" id="reset">Reset</button>
+      </div>
+      <div class="formula"><span class="lbl">Excel</span>=SUMPRODUCT(credits, points) / SUM(credits)</div>
+    </div>
+    <div class="side">
+      <div id="vu"></div>
+      <div class="meterbar">CREDITS BY GRADE<div class="bar" id="mix"></div></div>
+      <div class="readout"><span>Highest <b id="hi">–</b></span><span>Lowest <b id="lo">–</b></span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="rack left">
+      <div>
+        <div class="titlerow" style="justify-content:space-between"><span class="sect">Courses</span><span class="hdr">Credits · Grade</span></div>
+        <div class="rowlist" id="rows"></div>
+        <div class="keys"><button class="key big" id="add">+ Add course</button><span class="sect">Up to 20 courses</span></div>
+      </div>
+      <div>
+        <span class="sect">Grade scale</span>
+        <div id="scaleSel"></div>
+        <div class="lcd" style="min-height:0;padding:10px 14px"><div class="subs" id="scaleTable" style="font-size:20px;gap:14px;margin:0"></div></div>
+        <button class="key orange wide" id="csv">download transcript</button>
+        <div class="readout"><span>my-gpa.csv</span><span>opens in Excel</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" data-adv hidden>
+    <span class="sect">Advanced · what-if for next semester</span>
+    <div class="rack" style="margin-top:12px">
+      <div><div class="knobs"><div id="kNewCr"></div><div id="kNewGpa"></div></div></div>
+      <div><div class="lcd" style="min-height:0"><div class="top"><span>Cumulative GPA after next semester</span></div>
+        <div class="val" style="font-size:52px" id="cum">–</div>
+        <div class="msg" id="cumMsg"></div></div></div>
+    </div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</main>
+<script src="../js/site.js?v=9"></script>
+<script src="../js/unit.js?v=9"></script>
+<script>
+unitChrome({ name: "gpa", unit: "Grade point unit", model: "G-04", guide: "guide.html#gpa" });
+const $ = id => document.getElementById(id);
+const SCALES = [
+  { label: "Standard 4.0", g: [["A", 4], ["A-", 3.7], ["B+", 3.3], ["B", 3], ["B-", 2.7], ["C+", 2.3], ["C", 2], ["C-", 1.7], ["D", 1], ["F", 0]] },
+  { label: "Simple A-F", g: [["A", 4], ["B", 3], ["C", 2], ["D", 1], ["F", 0]] }
+];
+let scale = SCALES[0];
+const START = [["Math", 3, "A"], ["Physics", 4, "B"], ["English", 2, "A"], ["Chemistry", 3, "C"], ["Computer", 3, "B+"]];
+const box = $("rows");
+const pts = g => (scale.g.find(x => x[0] === g) || scale.g[scale.g.length - 1])[1];
+
+function addRow(name = "", cr = 3, g = "A") {
+  if (box.children.length >= 20) return toast("20 courses max");
+  const d = document.createElement("div"); d.className = "rw";
+  d.innerHTML = `<input class="name" placeholder="Course" maxlength="40" aria-label="Course name">
+    <div class="step"><button class="key" data-d="-1">−</button><div class="num"><input value="${cr}" inputmode="decimal" aria-label="Credits"></div><button class="key" data-d="1">+</button></div>
+    <div class="grade"></div><button class="key sq" title="Remove" aria-label="Remove course">×</button>`;
+  d.querySelector(".name").value = name;
+  const inp = d.querySelector(".num input");
+  d.querySelectorAll("[data-d]").forEach(b => (b.onclick = () => { inp.value = clamp((+inp.value || 0) + +b.dataset.d, 0, 10); calc(); }));
+  inp.oninput = calc;
+  inp.onchange = () => { inp.value = clamp(+inp.value || 0, 0, 10); calc(); };
+  d.querySelector(".name").oninput = calc;
+  const items = scale.g.map(([k]) => ({ label: k }));
+  d._sel = Selector(d.querySelector(".grade"), items, Math.max(0, items.findIndex(i => i.label === g)), calc);
+  d._sel.root = d.querySelector(".grade");
+  d.querySelector(".sq").onclick = () => { d.remove(); calc(); };
+  box.appendChild(d);
+}
+const vu = VU($("vu"), { title: "GPA", min: 0, max: 4, ticks: [0, 1, 2, 3, 4], zones: [[0, 2, "#c0392b"], [3.5, 4, "#2e7d32"]] });
+const data = () => [...box.children].map(r => ({ name: r.querySelector(".name").value || "Course", cr: Math.max(0, +r.querySelector(".num input").value || 0), g: r._sel.get().label }));
+function calc() {
+  const d = data(); let c = 0, q = 0;
+  d.forEach(x => { c += x.cr; q += x.cr * pts(x.g); });
+  const gpa = c ? q / c : 0;
+  $("gpa").textContent = c ? gpa.toFixed(2) : "-.--";
+  $("cr").textContent = fmt(c, 1).replace(/\.0$/, ""); $("qp").textContent = fmt(q, 1); $("nc").textContent = d.length;
+  $("msg").textContent = !c ? "ADD A COURSE WITH CREDITS" : gpa >= 3.5 ? "DEAN'S LIST LEVEL" : gpa >= 3 ? "VERY GOOD" : gpa >= 2 ? "PASSING · RAISE BIG-CREDIT COURSES" : "BELOW 2.0 · FOCUS ON HIGH CREDITS";
+  vu.set(gpa);
+  const by = {}; d.forEach(x => (by[x.g] = (by[x.g] || 0) + x.cr));
+  const cols = ["#2e7d32", "#558b2f", "#9e9d24", "#f9a825", "#ef6c00", "#d84315", "#c62828", "#8e1b1b", "#5d1010", "#2a0505"];
+  $("mix").innerHTML = scale.g.map(([k], i) => by[k] ? `<i title="${k}: ${by[k]} credits" style="width:${(by[k] / c) * 100}%;background:${cols[Math.min(i, 9)]}"></i>` : "").join("");
+  const sorted = [...d].sort((a, b) => pts(b.g) - pts(a.g));
+  $("hi").textContent = sorted[0] ? `${sorted[0].name} ${sorted[0].g}` : "–";
+  $("lo").textContent = sorted.length ? `${sorted.at(-1).name} ${sorted.at(-1).g}` : "–";
+  // what-if
+  const nc = kC.get(), ng = kG.get(), cum = c + nc ? (q + nc * ng) / (c + nc) : 0;
+  $("cum").textContent = cum.toFixed(2);
+  $("cumMsg").textContent = `${fmt(c, 1).replace(/\.0$/, "")} credits now + ${nc} next at ${ng.toFixed(2)}`;
+}
+const kC = Knob($("kNewCr"), { label: "Next credits", name: "credit hours", min: 0, max: 30, step: 1, value: 15, onChange: calc });
+const kG = Knob($("kNewGpa"), { label: "Next GPA", name: "semester gpa", min: 0, max: 4, step: 0.05, value: 3.5, fmt: v => v.toFixed(2), onChange: calc });
+function drawScale() { $("scaleTable").innerHTML = scale.g.map(([k, v]) => `<span><b>${k}</b>${v.toFixed(1)}</span>`).join(""); }
+Selector($("scaleSel"), SCALES, 0, s => {
+  scale = s; const old = data(); box.innerHTML = "";
+  old.forEach(x => addRow(x.name, x.cr, scale.g.some(g => g[0] === x.g) ? x.g : x.g[0])); drawScale(); calc();
+});
+$("add").onclick = () => { addRow(); calc(); };
+$("reset").onclick = () => { box.innerHTML = ""; START.forEach(r => addRow(...r)); calc(); };
+$("copyRes").onclick = () => copyText(`GPA ${$("gpa").textContent} (${$("cr").textContent} credits)`, "Result copied");
+$("copyFx").onclick = () => copyText("=SUMPRODUCT(C2:C6,D2:D6)/SUM(C2:C6)", "Formula copied");
+$("csv").onclick = () => { const d = data(); downloadCSV("my-gpa.csv", [["Course", "Credits", "Grade", "Points"], ...d.map(x => [x.name, x.cr, x.g, pts(x.g)]), [], ["GPA", "", "", $("gpa").textContent]]); };
+START.forEach(r => addRow(...r)); drawScale(); calc();
+</script>
+</body>
+</html>

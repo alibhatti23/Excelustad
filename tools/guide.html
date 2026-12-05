@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools guide · ExcelUstad</title>
+<meta name="description" content="How the ExcelUstad tools work: knobs, Basic and Advanced mode, and the Excel formula behind each tool.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Tools guide · ExcelUstad">
+<meta property="og:description" content="How the ExcelUstad tools work: knobs, Basic and Advanced mode, and the Excel formula behind each tool.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://excel.alibhatti.online/tools/guide.html">
+<link rel="canonical" href="https://excel.alibhatti.online/tools/guide.html">
+<meta name="theme-color" content="#1E2228">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/home.css?v=9">
+</head>
+<body data-base="../">
+<noscript><p style="margin:0;padding:12px 16px;background:#ffca6d;color:#2a1a05;font:600 14px sans-serif;text-align:center">This page needs JavaScript. Please turn it on to use the course and tools.</p></noscript>
+  <main class="wrap">
+    <div class="crumbs"><div><span data-wordmark="mini"></span><p class="kicker">Tools guide</p></div><nav data-nav=""></nav></div>
+    <h1 class="big">How the tools work<span class="dot">.</span></h1>
+    <p class="lead">Every tool works the same way: turn the knobs or type the numbers, read the amber screen, then copy the Excel formula to do it yourself.</p>
+
+    <h2 class="sechead">Controls</h2>
+    <div class="box">
+      <ol class="steps">
+        <li><b>Knobs:</b> drag up or down. Hold <kbd>Shift</kbd> for fine moves. Mouse wheel and arrow keys work too.</li>
+        <li><b>Double-click</b> a knob to reset it. Click the number under it to type an exact value.</li>
+        <li><b>Basic / Advanced</b> at the top: Advanced shows extra panels (schedule, what-if, formulas).</li>
+        <li><b>Dark / Light</b> switches the finish. Your choice is remembered.</li>
+        <li style="padding-bottom:0"><b>Orange key</b> downloads a CSV file you can open in Excel.</li>
+      </ol>
+    </div>
+
+    <h2 class="gh" id="emi">EMI · loan calculator</h2>
+    <div class="box"><ol class="steps">
+      <li>Set <b>Amount</b>, <b>Rate</b> (per year) and <b>Years</b>, or pick an example loan.</li>
+      <li>The screen shows the monthly installment, total paid and total interest. The meter shows how much of what you pay is interest.</li>
+      <li style="padding-bottom:0"><b>Advanced:</b> full month-by-month schedule, and an <b>Extra</b> knob that shows how many months and how much interest you save by paying more.</li>
+    </ol><code class="syn">=PMT(rate/12, years*12, -amount)</code></div>
+
+    <h2 class="gh" id="gpa">GPA</h2>
+    <div class="box"><ol class="steps">
+      <li>Type each course, set its credit hours with − / +, and pick the grade with ◀ ▶.</li>
+      <li>Choose the grade scale. Check your own university's scale: they differ.</li>
+      <li style="padding-bottom:0"><b>Advanced:</b> what-if. Set next semester's credits and expected GPA to see your new cumulative GPA.</li>
+    </ol><code class="syn">=SUMPRODUCT(credits, points) / SUM(credits)</code></div>
+
+    <h2 class="gh" id="bmi">BMI</h2>
+    <div class="box"><ol class="steps">
+      <li>Set weight (kg) and height (cm). Switch the display to feet/inches if you like.</li>
+      <li style="padding-bottom:0">You see the BMI, category, healthy weight range for your height, and how far you are from it. For learning only, not medical advice.</li>
+    </ol><code class="syn">=ROUND(weight/(height/100)^2, 1)</code></div>
+
+    <h2 class="gh" id="weighted">Weighted average</h2>
+    <div class="box"><ol class="steps">
+      <li>Add each item with its weight % and your score.</li>
+      <li style="padding-bottom:0">Set a <b>Target</b>: the screen shows the score you need in the <b>last</b> item to reach it. ✗ means not possible, ✓ means already reached.</li>
+    </ol><code class="syn">=SUMPRODUCT(weights, scores) / SUM(weights)</code></div>
+
+    <h2 class="sechead">Privacy</h2>
+    <div class="box"><p style="margin:0;font-size:14px;color:var(--body)">All calculations run in your browser. Nothing you type is uploaded or stored on a server. Only your theme and Basic/Advanced choice are remembered on your own device.</p></div>
+
+    <footer data-foot></footer>
+  </main>
+<script src="../js/site.js?v=9"></script>
+</body>
+</html>

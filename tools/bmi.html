@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bmi · ExcelUstad</title>
+<meta name="description" content="Free BMI calculator with your healthy weight range and the Excel formula.">
+<meta name="theme-color" content="#1E2228">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="bmi · ExcelUstad">
+<meta property="og:description" content="Free BMI calculator with your healthy weight range and the Excel formula.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://excel.alibhatti.online/tools/bmi.html">
+<link rel="canonical" href="https://excel.alibhatti.online/tools/bmi.html">
+<script>try{if(localStorage.getItem("es-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/unit.css?v=9">
+</head>
+<body data-base="../">
+<noscript><p style="margin:0;padding:12px 16px;background:#ffca6d;color:#2a1a05;font:600 14px sans-serif;text-align:center">This page needs JavaScript. Please turn it on to use the course and tools.</p></noscript>
+<main class="wrap">
+  <header id="hdr"></header>
+
+  <section class="panel unit">
+    <div class="main">
+      <div class="lcd">
+        <div class="top"><span>Body mass index</span><span id="info"></span></div>
+        <div class="val"><span id="bmi">0</span> <small id="cat" style="font-size:34px;margin-left:10px"></small></div>
+        <div class="subs">
+          <span><b>HEALTHY</b><span id="range"></span></span>
+          <span><b>TO NORMAL</b><span id="gap"></span></span>
+        </div>
+        <div class="msg">FOR LEARNING ONLY · NOT MEDICAL ADVICE</div>
+      </div>
+      <div class="keys">
+        <button class="key big" id="copyFx">Copy formula</button>
+        <button class="key big" id="copyRes">Copy result</button>
+        <span class="sep"></span>
+        <button class="key big" id="reset">Reset</button>
+      </div>
+      <div class="formula"><span class="lbl">Excel</span><span id="fx"></span></div>
+    </div>
+    <div class="side">
+      <div id="vu"></div>
+      <div class="meterbar">CATEGORY<div class="bar"><i style="width:14%;background:#2b6cb0"></i><i style="width:26%;background:#2e7d32"></i><i style="width:20%;background:#ef6c00"></i><i style="width:40%;background:#c0392b"></i></div></div>
+      <div class="readout"><span>&lt;18.5 · 18.5–25 · 25–30 · 30+</span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="rack">
+      <div>
+        <div class="well"><div class="knobs"><div id="kW"></div><div id="kH"></div></div></div>
+        <div class="sect">Drag a knob · scroll · double-click resets · or type</div>
+      </div>
+      <div>
+        <span class="sect">Height unit</span>
+        <div id="unitSel"></div>
+        <div class="lcd" style="min-height:0;padding:10px 14px"><div class="subs" style="margin:0"><span><b>HEIGHT</b><span id="hShow"></span></span><span><b>WEIGHT</b><span id="wShow"></span></span></div></div>
+        <button class="key orange wide" id="copyAll">copy for excel</button>
+        <div class="readout"><span>Paste into a sheet: Weight, Height, BMI</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" data-adv hidden>
+    <span class="sect">Advanced · nested IF for the category</span>
+    <div class="formula" style="margin-top:12px;white-space:normal">=IF(C2&lt;18.5,"Underweight",IF(C2&lt;25,"Normal",IF(C2&lt;30,"Overweight","Obese")))</div>
+    <p class="sect" style="margin:12px 0 0;letter-spacing:.08em;text-transform:none">Practise it in the course: <a href="../practice.html?l=09-15" style="color:inherit">BMI Calculator lesson</a> and <a href="../practice.html?l=02-2" style="color:inherit">Nested IF lesson</a>.</p>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</main>
+<script src="../js/site.js?v=9"></script>
+<script src="../js/unit.js?v=9"></script>
+<script>
+unitChrome({ name: "bmi", unit: "Body index unit", model: "B-18", guide: "guide.html#bmi" });
+const $ = id => document.getElementById(id);
+const D = { w: 70, h: 175 };
+let feet = false;
+const kW = Knob($("kW"), { label: "Weight", name: "kg", min: 20, max: 200, step: 0.5, value: D.w, onChange: calc });
+const kH = Knob($("kH"), { label: "Height", name: "cm", min: 100, max: 220, step: 0.5, value: D.h, onChange: calc });
+const vu = VU($("vu"), { title: "BMI", min: 15, max: 40, ticks: [15, 18.5, 25, 30, 40], zones: [[15, 18.5, "#2b6cb0"], [18.5, 25, "#2e7d32"], [25, 30, "#ef6c00"], [30, 40, "#c0392b"]] });
+const ftin = cm => { const t = cm / 2.54, f = Math.floor(t / 12); return `${f}' ${Math.round(t - f * 12)}"`; };
+Selector($("unitSel"), [{ label: "Centimetres" }, { label: "Feet / inches" }], 0, (_, i) => { feet = i === 1; calc(); });
+function calc() {
+  const w = kW.get(), cm = kH.get(), h = cm / 100, b = w / (h * h);
+  const cat = b < 18.5 ? "UNDER" : b < 25 ? "NORMAL" : b < 30 ? "OVER" : "OBESE";
+  $("bmi").textContent = b.toFixed(1); $("cat").textContent = cat;
+  const lo = 18.5 * h * h, hi = 24.9 * h * h;
+  $("range").textContent = `${lo.toFixed(1)}–${hi.toFixed(1)} kg`;
+  $("gap").textContent = w < lo ? `+${(lo - w).toFixed(1)} kg` : w > hi ? `−${(w - hi).toFixed(1)} kg` : "IN RANGE";
+  $("info").textContent = `${w} kg · ${feet ? ftin(cm) : cm + " cm"}`;
+  $("hShow").textContent = feet ? ftin(cm) : cm + " cm"; $("wShow").textContent = w + " kg";
+  $("fx").textContent = `=ROUND(${w}/(${cm}/100)^2, 1)`;
+  vu.set(b);
+}
+$("copyFx").onclick = () => copyText($("fx").textContent, "Formula copied");
+$("copyRes").onclick = () => copyText(`BMI ${$("bmi").textContent} (${$("cat").textContent})`, "Result copied");
+$("copyAll").onclick = () => copyText(`Weight (kg)\tHeight (cm)\tBMI\n${kW.get()}\t${kH.get()}\t=ROUND(A2/(B2/100)^2,1)`, "Copied: paste in A1");
+$("reset").onclick = () => { kW.set(D.w, false); kH.set(D.h, false); calc(); };
+calc();
+</script>
+</body>
+</html>
