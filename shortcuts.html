@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortcuts · ExcelUstad</title>
+<meta name="description" content="The Excel keyboard shortcuts that save the most time, for Windows and Mac.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Shortcuts · ExcelUstad">
+<meta property="og:description" content="The Excel keyboard shortcuts that save the most time, for Windows and Mac.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://excel.alibhatti.online/shortcuts.html">
+<link rel="canonical" href="https://excel.alibhatti.online/shortcuts.html">
+<meta name="theme-color" content="#1E2228">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/home.css?v=9">
+</head>
+<body data-base="">
+<noscript><p style="margin:0;padding:12px 16px;background:#ffca6d;color:#2a1a05;font:600 14px sans-serif;text-align:center">This page needs JavaScript. Please turn it on to use the course and tools.</p></noscript>
+  <main class="wrap wide">
+    <div class="crumbs"><div><span data-wordmark="mini"></span><p class="kicker">Shortcuts</p></div><nav data-nav="keys"></nav></div>
+    <h1 class="big">Hands on the keyboard<span class="dot">.</span></h1>
+    <p class="lead">Learn five a week. These are the shortcuts that save the most time in Excel.</p>
+    <div class="chips" id="chips" style="margin-top:22px"></div>
+    <div class="rows"><table class="kt"><thead><tr><th>Action</th><th>Windows</th><th>Mac</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <footer data-foot></footer>
+  </main>
+<script src="js/site.js?v=9"></script>
+<script>
+const K = [
+ ["Basic","Copy / Paste / Cut","Ctrl + C / V / X","Cmd + C / V / X"],["Basic","Undo / Redo","Ctrl + Z / Y","Cmd + Z / Y"],["Basic","Save","Ctrl + S","Cmd + S"],
+ ["Basic","Edit the active cell","F2","Ctrl + U"],["Basic","Select whole column / row","Ctrl + Space / Shift + Space","Ctrl + Space / Shift + Space"],
+ ["Navigate","Jump to edge of data","Ctrl + Arrow","Cmd + Arrow"],["Navigate","Select to edge of data","Ctrl + Shift + Arrow","Cmd + Shift + Arrow"],
+ ["Navigate","Go to cell A1","Ctrl + Home","Fn + Ctrl + Left"],["Navigate","Next / previous sheet","Ctrl + PgDn / PgUp","Fn + Ctrl + Down / Up"],
+ ["Formulas","AutoSum","Alt + =","Cmd + Shift + T"],["Formulas","Lock reference ($)","F4","Cmd + T"],["Formulas","Show all formulas","Ctrl + `","Ctrl + `"],
+ ["Formulas","Insert function","Shift + F3","Shift + F3"],
+ ["Editing","Fill down","Ctrl + D","Cmd + D"],["Editing","Flash Fill","Ctrl + E","Ctrl + E"],["Editing","Today's date","Ctrl + ;","Ctrl + ;"],
+ ["Editing","New line inside a cell","Alt + Enter","Option + Enter"],["Editing","Paste Special","Ctrl + Alt + V","Cmd + Ctrl + V"],
+ ["Format","Format Cells dialog","Ctrl + 1","Cmd + 1"],["Format","Bold / Italic / Underline","Ctrl + B / I / U","Cmd + B / I / U"],
+ ["Format","Insert row / column","Ctrl + Shift + +","Cmd + Shift + +"],["Format","Delete row / column","Ctrl + -","Cmd + -"],
+ ["Data","Create a Table","Ctrl + T","Cmd + T"],["Data","Toggle Filter","Ctrl + Shift + L","Cmd + Shift + F"],["Data","Find / Replace","Ctrl + F / Ctrl + H","Cmd + F / Ctrl + H"],
+ ["Data","Quick chart","Alt + F1","Fn + Option + F1"]
+];
+const groups = ["All", ...new Set(K.map(k => k[0]))];
+let g = "All";
+const kb = s => s.split(" / ").map(p => p.split(" + ").map(k => `<kbd>${k}</kbd>`).join(" + ")).join(" &nbsp;/&nbsp; ");
+const chips = document.getElementById("chips");
+function render() {
+  chips.innerHTML = groups.map(x => `<button class="chip ${x === g ? "on" : ""}" data-g="${x}">${x}</button>`).join("");
+  document.getElementById("rows").innerHTML = K.filter(k => g === "All" || k[0] === g).map(k => `<tr><td>${k[1]}</td><td>${kb(k[2])}</td><td>${kb(k[3])}</td></tr>`).join("");
+}
+chips.onclick = e => { if (e.target.dataset.g) { g = e.target.dataset.g; render(); } };
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel Course · ExcelUstad</title>
+<meta name="description" content="65 Excel lessons and 248 self-checking practice tasks, from SUM to XLOOKUP, Pivot Tables and VBA. Practise free in your browser, nothing to download.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Excel Course · ExcelUstad">
+<meta property="og:description" content="65 Excel lessons and 248 self-checking practice tasks, from SUM to XLOOKUP, Pivot Tables and VBA. Practise free in your browser, nothing to download.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://excel.alibhatti.online/course.html">
+<link rel="canonical" href="https://excel.alibhatti.online/course.html">
+<meta name="theme-color" content="#1E2228">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/home.css?v=9">
+</head>
+<body data-base="">
+<noscript><p style="margin:0;padding:12px 16px;background:#ffca6d;color:#2a1a05;font:600 14px sans-serif;text-align:center">This page needs JavaScript. Please turn it on to use the course and tools.</p></noscript>
+  <main class="wrap wide">
+    <div class="crumbs"><div><span data-wordmark="mini"></span><p class="kicker">Course</p></div><nav data-nav="course"></nav></div>
+
+    <h1 class="big">Learn Excel by doing<span class="dot">.</span></h1>
+    <p class="lead" id="lead"></p>
+    <div class="cta"><a class="btn inline" id="startBtn" href="practice.html">▶ Start practising</a>
+      <div class="under" id="startUnder">Runs in your browser · nothing to download · progress is saved on this device</div></div>
+
+    <input class="search" id="q" placeholder="Search a lesson… VLOOKUP, dates, SUMIF, pivot" aria-label="Search lessons">
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+
+    <footer data-foot></footer>
+  </main>
+<script src="js/data.js?v=9"></script>
+<script src="js/site.js?v=9"></script>
+<script>
+const C = window.COURSE;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const L = C.reduce((a, m) => a + m.lessons.length, 0), T = C.reduce((a, m) => a + m.lessons.reduce((b, l) => b + l.tasks, 0), 0);
+document.getElementById("lead").textContent = `${C.length} parts, ${L} lessons, ${T} practice tasks. Read the lesson, type your formula in the yellow box, and the sheet checks it right here in your browser.`;
+const lv = { Beginner: "g", Intermediate: "", Advanced: "o", Mixed: "" };
+let P = {}; try { P = JSON.parse(store.get("eu-progress") || "{}"); } catch (e) {}
+const done = id => (P[id] && P[id].best ? P[id].best.filter(Boolean).length : 0);
+const ids = C.flatMap(m => m.lessons.map((l, i) => ({ id: m.file.slice(0, 2) + "-" + (i + 1), n: l.tasks, title: l.title })));
+const next = ids.find(x => done(x.id) < x.n) || ids[0];
+const total = ids.reduce((a, x) => a + Math.min(done(x.id), x.n), 0);
+if (total) { document.getElementById("startBtn").textContent = "▶ Continue: " + next.title.replace(/^\d+\.\s*/, ""); document.getElementById("startUnder").textContent = `${total} of ${T} tasks done · saved on this device`; }
+document.getElementById("startBtn").href = "practice.html?l=" + next.id;
+let level = "All";
+const chips = document.getElementById("chips"), q = document.getElementById("q");
+function drawChips() { chips.innerHTML = ["All", "Beginner", "Intermediate", "Advanced"].map(l => `<button class="chip ${l === level ? "on" : ""}" data-l="${l}">${l}</button>`).join(""); }
+chips.onclick = e => { if (e.target.dataset.l) { level = e.target.dataset.l; drawChips(); render(); } };
+q.oninput = render;
+function render() {
+  const t = q.value.trim().toLowerCase();
+  const html = C.map(m => {
+    const num = m.file.slice(0, 2);
+    const ls = m.lessons.filter(l => (level === "All" || l.level === level) && (!t || (l.title + " " + l.learn + " " + l.syntax + " " + l.what).toLowerCase().includes(t)));
+    if (!ls.length) return "";
+    const open = t || level !== "All" || location.hash === "#m" + num ? "open" : "";
+    const tasks = m.lessons.reduce((a, l) => a + l.tasks, 0);
+    const mdone = m.lessons.reduce((a, l, i) => a + Math.min(done(num + "-" + (i + 1)), l.tasks), 0);
+    return `<details class="mod" id="m${num}" ${open}>
+      <summary><span class="num">${num}</span>
+        <span><span style="display:block;font:800 17px/1.15 var(--display);color:var(--ink);letter-spacing:-.02em">${esc(m.title.replace(/^\d+\s*/, ""))}</span>
+        <span class="meta">${m.lessons.length} lessons · ${mdone ? mdone + " of " : ""}${tasks} tasks${mdone ? " done" : ""}</span></span>
+        <span class="chev">${ICONS.chev}</span></summary>
+      ${ls.map(l => { const id = num + "-" + (m.lessons.indexOf(l) + 1), d = Math.min(done(id), l.tasks); return `<div class="les">
+        <h4>${esc(l.title)} <span class="badge ${lv[l.level] || ""}">${esc(l.level)}</span>${d === l.tasks ? ' <span class="badge g">✔ Done</span>' : ""}</h4>
+        <div class="m2">${d ? d + " of " : ""}${l.tasks} tasks${d ? " done" : ""} · ${esc(l.learn)}</div>
+        <p>${esc(l.what)}</p><p class="ur">${esc(l.urdu)}</p>
+        <code class="syn">${esc(l.syntax)}</code>
+        <a class="btn sm" style="margin-top:10px" href="practice.html?l=${id}">${d ? (d === l.tasks ? "↻ Practise again" : "▶ Continue") : "▶ Practise"}</a></div>`; }).join("")}
+      <div class="modfoot"><a class="btn sm" href="practice.html?l=${num}-1">▶ Start this part</a><span class="m2" style="font:600 11px var(--mono);color:var(--muted)">${esc(m.intro)}</span></div>
+    </details>`;
+  }).join("");
+  document.getElementById("list").innerHTML = html || `<div class="empty">No lesson matches “${esc(t)}”.</div>`;
+}
+drawChips(); render();
+if (location.hash) setTimeout(() => document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: "start" }), 60);
+</script>
+</body>
+</html>

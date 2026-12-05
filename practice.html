@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice · ExcelUstad</title>
+<meta name="description" content="Practise Excel formulas in your browser. Type the formula, the sheet calculates it and checks your answer.">
+<meta name="theme-color" content="#1E2228">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Practice Excel in your browser · ExcelUstad">
+<meta property="og:description" content="Type real Excel formulas in your browser. The sheet calculates them and checks your answer.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://excel.alibhatti.online/practice.html">
+<link rel="canonical" href="https://excel.alibhatti.online/practice.html">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/home.css?v=9">
+<link rel="stylesheet" href="css/practice.css?v=9">
+</head>
+<body class="practice">
+<noscript><p style="margin:0;padding:12px 16px;background:#ffca6d;color:#2a1a05;font:600 14px sans-serif;text-align:center">This page needs JavaScript. Please turn it on to practise.</p></noscript>
+<main class="wrap xl">
+  <div class="crumbs"><div><span data-wordmark="mini"></span><p class="kicker" id="crumb">Practice</p></div><nav data-nav="course"></nav></div>
+
+  <div class="p-head">
+    <div><p class="kicker" id="kick"></p><h1 id="title">Loading…</h1></div>
+    <div class="p-nav">
+      <div class="prog"><span id="progTxt"></span><span class="bar"><i id="progBar"></i></span></div>
+      <a class="pbtn" id="prev" href="#">◀ Prev</a>
+      <a class="pbtn pri" id="next" href="#">Next ▶</a>
+    </div>
+  </div>
+
+  <details class="learn" id="learn" open>
+    <summary><span>📘</span> Learn it first <span class="chev">▶</span></summary>
+    <div class="learn-body" id="learnBody"></div>
+  </details>
+
+  <div class="p-main">
+    <section>
+      <h2 class="sechead" style="margin-top:0">Your tasks</h2>
+      <div class="tasks" id="tasks"></div>
+    </section>
+
+    <section class="p-sheet">
+      <div class="xlbox">
+        <div class="ribbon" id="ribbon">
+          <button class="rb" data-act="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span class="t">Undo</span></button>
+          <span class="rsep"></span>
+          <button class="rb" data-act="sortAsc" title="Sort the table by the selected column, A→Z / smallest first"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M14 5h6M14 11h4M14 17h2"/></svg><span class="t">Sort A→Z</span></button>
+          <button class="rb" data-act="sortDesc" title="Sort the table by the selected column, Z→A / largest first"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M14 5h2M14 11h4M14 17h6"/></svg><span class="t">Sort Z→A</span></button>
+          <button class="rb" data-act="filter" title="Show only rows with the same value as the selected cell"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg><span class="t" id="filterTxt">Filter</span></button>
+          <button class="rb" data-act="dedupe" title="Remove duplicate rows"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="2"/><path d="M9 20h9a2 2 0 0 0 2-2V9"/></svg><span class="t">Remove Duplicates</span></button>
+          <span class="rb" title="Split the selected column into the next columns"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h7M13 12h7M4 19h16"/></svg><select id="t2c" aria-label="Text to Columns"><option value="">Text to Columns</option><option value=",">… by comma</option><option value=" ">… by space</option><option value="-">… by dash</option><option value=";">… by semicolon</option></select></span>
+          <button class="rb" data-act="flash" title="Flash Fill (Ctrl+E): type one example, Excel fills the rest"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span class="t">Flash Fill</span></button>
+          <button class="rb" data-act="filldown" title="Fill Down (Ctrl+D): copy the selected cell's formula down the table"><svg viewBox="0 0 24 24"><path d="M12 4v14M6 13l6 6 6-6"/></svg><span class="t">Fill Down</span></button>
+          <span class="rsep"></span>
+          <button class="rb" data-act="reset" title="Put the practice data back to how it started"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg><span class="t">Reset data</span></button>
+        </div>
+        <div class="fbar"><div class="nb" id="nameBox">B23</div><div class="fx">fx</div><input id="fbar" spellcheck="false" autocomplete="off" aria-label="Formula bar"></div>
+        <div class="gridwrap" id="gridwrap"><table class="grid" id="grid"></table></div>
+        <div class="sbar"><span id="sbarL">Ready</span><span id="sbarR"></span></div>
+      </div>
+      <p class="tip">Type a formula in a yellow answer box, then <b>click or drag on the sheet</b> to add cell references, just like Excel. Click a sheet cell and type in the <b>fx</b> bar to change data. Keys: <kbd>Enter</kbd> <kbd>Ctrl</kbd>+<kbd>Z</kbd> <kbd>Ctrl</kbd>+<kbd>D</kbd> <kbd>Ctrl</kbd>+<kbd>E</kbd> <kbd>Delete</kbd> and the arrow keys.</p>
+    </section>
+  </div>
+
+  <div class="p-tips" id="tipsBox"></div>
+  <div class="p-foot"><a class="pbtn" href="course.html">☰ All lessons</a><a class="pbtn pri" id="next2" href="#">Next lesson ▶</a></div>
+  <footer data-foot></footer>
+</main>
+<script src="js/site.js?v=9"></script>
+<script src="js/engine.js?v=9"></script>
+<script src="js/lesson-sheet.js?v=9"></script>
+<script src="js/lessons.js?v=9"></script>
+<script src="js/practice.js?v=9"></script>
+</body>
+</html>

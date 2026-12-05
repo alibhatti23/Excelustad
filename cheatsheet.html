@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulas · ExcelUstad</title>
+<meta name="description" content="Every Excel formula from the course on one page, with syntax and a Copy button.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Formulas · ExcelUstad">
+<meta property="og:description" content="Every Excel formula from the course on one page, with syntax and a Copy button.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://excel.alibhatti.online/cheatsheet.html">
+<link rel="canonical" href="https://excel.alibhatti.online/cheatsheet.html">
+<meta name="theme-color" content="#1E2228">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/home.css?v=9">
+</head>
+<body data-base="">
+<noscript><p style="margin:0;padding:12px 16px;background:#ffca6d;color:#2a1a05;font:600 14px sans-serif;text-align:center">This page needs JavaScript. Please turn it on to use the course and tools.</p></noscript>
+  <main class="wrap wide">
+    <div class="crumbs"><div><span data-wordmark="mini"></span><p class="kicker">Formulas</p></div><nav data-nav="cheat"></nav></div>
+    <h1 class="big">Every formula, one page<span class="dot">.</span></h1>
+    <p class="lead">All the functions from the course with their syntax. Click <b>Copy</b>, paste into Excel, change the ranges.</p>
+    <input class="search" id="q" placeholder="Search… lookup, date, text, IF" aria-label="Search formulas">
+    <div class="chips" id="chips"></div>
+    <div class="rows" id="list"></div>
+    <footer data-foot></footer>
+  </main>
+<script src="js/site.js?v=9"></script>
+<script>
+const F = [
+ ["Math","SUM","=SUM(range)","Adds numbers"],["Math","AVERAGE","=AVERAGE(range)","Mean value"],["Math","MIN / MAX","=MAX(range)","Smallest / largest value"],
+ ["Math","COUNT / COUNTA","=COUNTA(range)","Count numbers / non-empty cells"],["Math","ROUND","=ROUND(number, digits)","Round a number (ROUNDUP / ROUNDDOWN too)"],
+ ["Math","SUMPRODUCT","=SUMPRODUCT(range1, range2)","Multiply row by row, then add"],
+ ["Logic","IF","=IF(test, value_if_true, value_if_false)","Make a decision"],["Logic","IFS","=IFS(test1, value1, test2, value2, TRUE, else)","Many outcomes without nesting"],
+ ["Logic","AND / OR","=AND(cond1, cond2)","Combine conditions"],["Logic","IFERROR","=IFERROR(formula, value_if_error)","Replace errors with your own value"],
+ ["Logic","ISBLANK","=ISBLANK(cell)","Is the cell empty?"],
+ ["Conditional","COUNTIF / COUNTIFS","=COUNTIFS(range1, crit1, range2, crit2)","Count rows that match"],["Conditional","SUMIF","=SUMIF(range, criteria, sum_range)","Sum with one condition"],
+ ["Conditional","SUMIFS","=SUMIFS(sum_range, range1, crit1, range2, crit2)","Sum with many conditions"],["Conditional","AVERAGEIF","=AVERAGEIF(range, criteria, average_range)","Average of one group"],
+ ["Conditional","MAXIFS / MINIFS","=MAXIFS(max_range, range1, crit1)","Highest / lowest in a group"],
+ ["Lookup","VLOOKUP","=VLOOKUP(value, table, col_num, 0)","Find a value in the first column, return another column"],["Lookup","HLOOKUP","=HLOOKUP(value, table, row_num, 0)","Horizontal version of VLOOKUP"],
+ ["Lookup","INDEX","=INDEX(range, row, [col])","Value at a position"],["Lookup","MATCH","=MATCH(value, range, 0)","Position of a value"],
+ ["Lookup","INDEX + MATCH","=INDEX(return_range, MATCH(value, lookup_range, 0))","Flexible lookup, can look left"],["Lookup","XLOOKUP","=XLOOKUP(value, lookup_range, return_range, \"Not found\")","Modern lookup (Excel 2021 / 365)"],
+ ["Text","LEFT / RIGHT / MID","=MID(text, start, num_chars)","Cut part of a text"],["Text","LEN","=LEN(text)","Count characters"],
+ ["Text","FIND / SEARCH","=FIND(\"@\", text)","Position of text (SEARCH ignores case)"],["Text","SUBSTITUTE","=SUBSTITUTE(text, old, new)","Replace text inside a cell"],
+ ["Text","TRIM","=TRIM(text)","Remove extra spaces"],["Text","UPPER / LOWER / PROPER","=PROPER(text)","Change letter case"],
+ ["Text","& / CONCAT / TEXTJOIN","=TEXTJOIN(\", \", TRUE, range)","Join text"],["Text","TEXT","=TEXT(value, \"dd-mmm-yyyy\")","Format a number or date as text"],
+ ["Text","VALUE","=VALUE(text)","Text that looks like a number → number"],["Text","TEXTBEFORE / TEXTAFTER","=TEXTBEFORE(text, \"@\")","Text before / after a delimiter (365)"],
+ ["Text","TEXTSPLIT","=TEXTSPLIT(text, \",\")","Split into cells (365)"],
+ ["Date","DAY / MONTH / YEAR","=YEAR(date)","Parts of a date"],["Date","DATE","=DATE(year, month, day)","Build a date"],["Date","WEEKDAY","=WEEKDAY(date, 2)","Day of week (Mon = 1)"],
+ ["Date","EOMONTH / EDATE","=EOMONTH(date, 0)","Month end / add months"],["Date","DATEDIF","=DATEDIF(start, end, \"y\")","Complete years / months between dates"],
+ ["Date","NETWORKDAYS","=NETWORKDAYS(start, end)","Working days"],["Date","TODAY","=TODAY()","Today's date"],
+ ["Finance","PMT","=PMT(rate/12, years*12, -loan)","Monthly installment"],["Finance","IPMT / PPMT","=IPMT(rate/12, month, years*12, -loan)","Interest / principal part"],
+ ["Finance","PV / FV","=FV(rate/12, months, -monthly_saving)","Present / future value"],
+ ["Modern (365)","UNIQUE / SORT / FILTER","=FILTER(range, condition)","Results that spill into cells"],["Modern (365)","SORTBY","=SORTBY(array, by_array, -1)","Sort by another column"],
+ ["Modern (365)","LET","=LET(name, value, calculation)","Name parts of a formula"],["Modern (365)","LAMBDA","=LAMBDA(x, x*2)(5)","Make your own function"],
+ ["Modern (365)","SEQUENCE","=SEQUENCE(rows, cols, start, step)","Generate a list of numbers"],["Modern (365)","VSTACK / HSTACK","=VSTACK(range1, range2)","Stack ranges"],
+ ["Modern (365)","CHOOSEROWS / TOCOL","=CHOOSEROWS(array, 1, -1)","Pick rows / reshape"]
+];
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const cats = ["All", ...new Set(F.map(r => r[0]))];
+let cat = "All";
+const list = document.getElementById("list"), q = document.getElementById("q"), chips = document.getElementById("chips");
+function render() {
+  chips.innerHTML = cats.map(c => `<button class="chip ${c === cat ? "on" : ""}" data-c="${c}">${c}</button>`).join("");
+  const t = q.value.trim().toLowerCase();
+  const rows = F.map((r, i) => [r, i]).filter(([r]) => (cat === "All" || r[0] === cat) && (!t || r.join(" ").toLowerCase().includes(t)));
+  list.innerHTML = rows.length ? rows.map(([r, i]) => `<div class="row">
+      <div><div class="cat">${esc(r[0])}</div><h3>${esc(r[1])}</h3></div>
+      <div><div class="fx">${esc(r[2])}</div><div class="d">${esc(r[3])}</div></div>
+      <button class="btn ghost sm" data-i="${i}">Copy</button></div>`).join("")
+    : `<div class="empty">Nothing found for “${esc(t)}”.</div>`;
+}
+chips.onclick = e => { if (e.target.dataset.c) { cat = e.target.dataset.c; render(); } };
+list.onclick = async e => {
+  const b = e.target.closest("[data-i]"); if (!b) return;
+  b.textContent = (await copyRaw(F[b.dataset.i][2])) ? "Copied ✔" : "Select it";
+  clearTimeout(b._t); b._t = setTimeout(() => (b.textContent = "Copy"), 1400);
+};
+q.oninput = render; render();
+</script>
+</body>
+</html>
